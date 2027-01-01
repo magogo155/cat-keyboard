@@ -20,7 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.catime.audio.CatSoundEngine
 import com.catime.cat.CatExpression
-import com.catime.cat.CatOverlayView
+import com.catime.colt.ColtOverlayView
 import com.catime.cat.CatSkin
 import com.catime.cat.CatSkinStore
 import com.catime.cat.CatVectorDrawer
@@ -111,6 +111,10 @@ private class LayoutSchematicView(
             KeyboardLayoutMode.ENGLISH_26 -> {
                 val fm = textPaint.fontMetrics
                 canvas.drawText("EN az", width * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, textPaint)
+            }
+            KeyboardLayoutMode.STROKE_9 -> {
+                val fm = textPaint.fontMetrics
+                canvas.drawText("一丨丿丶", width * 0.5f, height * 0.5f - (fm.ascent + fm.descent) * 0.5f, textPaint)
             }
         }
     }
@@ -329,7 +333,7 @@ class CatKeyboardContainer(
     private val panelContainer: LinearLayout
     private var activePanel: String? = null // null | "layouts" | "settings" | "cats" | "emoji"
 
-    val catOverlay: CatOverlayView
+    val catOverlay: ColtOverlayView
 
     private val toolbarIcons = ArrayList<ToolbarIconView>()
     private lateinit var settingsTabBtn: ToolbarIconView
@@ -429,7 +433,7 @@ class CatKeyboardContainer(
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(bodyDp))
         }
 
-        catOverlay = CatOverlayView(context).apply {
+        catOverlay = ColtOverlayView(context).apply {
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
             setHeaderHeight(dpF(headerDp))
             setCatScale(if (isLandscape) 0.84f else 1f)
@@ -449,7 +453,7 @@ class CatKeyboardContainer(
                     centerY: Float,
                     feedbackType: KeyFeedbackType
                 ) {
-                    soundEngine.playKeySound(feedbackType)
+                    soundEngine.playGunshot()
                     val overlayX = centerX + bodyStack.left
                     val overlayY = centerY + bodyStack.top
                     catOverlay.onKeyStrike(overlayX, overlayY, feedbackType)
@@ -657,9 +661,9 @@ class CatKeyboardContainer(
                 val cur = keyboardView.getLayoutMode()
                 // Show English 26-Key first for English UI, Pinyin 9-Grid first for Chinese UI
                 val orderedModes = if (copy.lang == UiLanguage.EN) {
-                    listOf(KeyboardLayoutMode.ENGLISH_26, KeyboardLayoutMode.PINYIN_26, KeyboardLayoutMode.PINYIN_9)
+                    listOf(KeyboardLayoutMode.ENGLISH_26, KeyboardLayoutMode.PINYIN_26, KeyboardLayoutMode.PINYIN_9, KeyboardLayoutMode.STROKE_9)
                 } else {
-                    listOf(KeyboardLayoutMode.PINYIN_9, KeyboardLayoutMode.PINYIN_26, KeyboardLayoutMode.ENGLISH_26)
+                    listOf(KeyboardLayoutMode.PINYIN_9, KeyboardLayoutMode.STROKE_9, KeyboardLayoutMode.PINYIN_26, KeyboardLayoutMode.ENGLISH_26)
                 }
                 orderedModes.forEach { mode ->
                     panelContainer.addView(buildLayoutModeCard(mode, selected = (mode == cur && !keyboardView.isSymbols())))

@@ -33,6 +33,7 @@ class CatInputMethodService : InputMethodService() {
     private val composingBuffer = StringBuilder()
     private var pinnedT9Syllable: String? = null
     private var currentCandidates: List<Candidate> = emptyList()
+    private var strokePhraseMode = false
     private var defaultActionLabel: String = "发送"
     private var currentImeAction: Int = EditorInfo.IME_ACTION_UNSPECIFIED
     private var isPasswordField: Boolean = false
@@ -271,6 +272,19 @@ class CatInputMethodService : InputMethodService() {
                 lastT9PunctTapMs = now
             }
 
+            KeyCode.STROKE_CODE -> {
+                if (mode == KeyboardLayoutMode.STROKE_9 && !isPasswordField) {
+                    when (key.value) {
+                        "7" -> { strokePhraseMode = !strokePhraseMode; refreshCandidates() }
+                        "0" -> { /* dedicated stroke-mode indicator key */ }
+                        else -> if (key.value in listOf("1", "2", "3", "4", "5", "6")) {
+                            composingBuffer.append(key.value)
+                            refreshCandidates()
+                        }
+                    }
+                }
+            }
+
             KeyCode.CLEAR_COMPOSING -> {
                 resetComposing()
             }
@@ -378,7 +392,12 @@ class CatInputMethodService : InputMethodService() {
             return
         }
 
-        if (mode == KeyboardLayoutMode.PINYIN_9) {
+        if (mode == KeyboardLayoutMode.STROKE_9) {
+            currentCandidates = strokeCandidates(raw, strokePhraseMode)
+            ic?.setComposingText(raw, 1)
+            root.updateCandidates(if (strokePhraseMode) "词组 $raw" else "笔画 $raw", currentCandidates)
+            root.keyboardView.setComposingActive(true)
+        } else if (mode == KeyboardLayoutMode.PINYIN_9) {
             val t9Res = pinyinEngine.queryT9(raw, pinnedT9Syllable)
             currentCandidates = t9Res.candidates
             ic?.setComposingText(t9Res.displayPinyin, 1)
@@ -394,17 +413,39 @@ class CatInputMethodService : InputMethodService() {
         updateActionButtonLabel()
     }
 
+    private fun strokeCandidates(code: String, phrases: Boolean): List<Candidate> {
+        if (code.isEmpty()) return emptyList()
+        // Small starter table for validating the input path; this is not a full standard stroke dictionary.
+        val chars = mapOf(
+            "1" to "一乙", "11" to "二十丁", "111" to "三王丰", "12" to "七", "121" to "工土士",
+            "1211" to "干开", "1212" to "井", "1215" to "木本", "2" to "丨中", "21" to "上止",
+            "211" to "口日目", "212" to "四田由", "3" to "丿人入", "31" to "大天", "311" to "白自",
+            "32" to "月用", "4" to "丶六文", "41" to "主立", "412" to "衣", "5" to "乙乛",
+            "51" to "了子", "52" to "也", "6" to "一二三十口日人大木中"
+        )
+        val phraseMap = mapOf("1211" to "工作", "211" to "中国", "31" to "大家", "412" to "衣服", "51" to "了解")
+        val source = if (phrases) phraseMap else chars
+        val out = ArrayList<Candidate>()
+        source[code]?.forEach { out.add(Candidate(it.toString(), code.length)) }
+        if (out.isEmpty()) {
+            source.entries.filter { it.key.startsWith(code) }.sortedBy { it.key.length }.take(4).forEach { e ->
+                e.value.forEach { ch -> out.add(Candidate(ch.toString(), code.length)) }
+            }
+        }
+        return out.distinctBy { it.text }.take(12)
+    }
+
     private fun commitCandidate(candidate: Candidate) {
         val ic = currentInputConnection ?: return
         val mode = container?.keyboardView?.getLayoutMode()
         if (composingBuffer.length <= candidate.consumedLen) {
             ic.commitText(candidate.text, 1)
-            pinyinEngine.recordSelection(candidate.text)
+            if (mode != KeyboardLayoutMode.STROKE_9) pinyinEngine.recordSelection(candidate.text)
             clearComposingInternal(finishInHost = false)
         } else {
             // Partial prefix selection: commit chosen prefix word and continue composing remaining buffer!
             ic.commitText(candidate.text, 1)
-            pinyinEngine.recordSelection(candidate.text)
+            if (mode != KeyboardLayoutMode.STROKE_9) pinyinEngine.recordSelection(candidate.text)
             val consumed = candidate.consumedLen.coerceAtMost(composingBuffer.length)
             composingBuffer.delete(0, consumed)
             if (mode == KeyboardLayoutMode.PINYIN_9) pinnedT9Syllable = null
@@ -415,7 +456,7 @@ class CatInputMethodService : InputMethodService() {
     private fun commitComposingIfNeeded() {
         if (composingBuffer.isNotEmpty()) {
             val kbMode = container?.keyboardView?.getLayoutMode()
-            val textToCommit = if (kbMode == KeyboardLayoutMode.PINYIN_9 && currentCandidates.isNotEmpty()) {
+            val textToCommit = if ((kbMode == KeyboardLayoutMode.PINYIN_9 || kbMode == KeyboardLayoutMode.STROKE_9) && currentCandidates.isNotEmpty()) {
                 currentCandidates[0].text
             } else {
                 composingBuffer.toString()
@@ -428,6 +469,7 @@ class CatInputMethodService : InputMethodService() {
     private fun clearComposingInternal(finishInHost: Boolean) {
         composingBuffer.clear()
         pinnedT9Syllable = null
+        if (container?.keyboardView?.getLayoutMode() != KeyboardLayoutMode.STROKE_9) strokePhraseMode = false
         currentCandidates = emptyList()
         if (finishInHost) {
             currentInputConnection?.setComposingText("", 1)

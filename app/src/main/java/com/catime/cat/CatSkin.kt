@@ -97,7 +97,8 @@ enum class CatSkin(
 enum class KeyboardLayoutMode(val id: String, val title: String, val subtitle: String) {
     PINYIN_9("pinyin_9", "拼音 9 宫格", "单手大键 · 左侧音节筛选"),
     PINYIN_26("pinyin_26", "拼音 26 键", "标准全键 · 大写字母显示"),
-    ENGLISH_26("english_26", "英文 26 键", "英文直输 · 支持大小写切换");
+    ENGLISH_26("english_26", "英文 26 键", "英文直输 · 支持大小写切换"),
+    STROKE_9("stroke_9", "笔画九宫格", "横竖撇点捺 · 兼容笔画编码");
 
     val isChinese: Boolean get() = this != ENGLISH_26
 

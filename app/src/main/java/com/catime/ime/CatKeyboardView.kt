@@ -20,6 +20,7 @@ enum class KeyCode {
     T9_DIGIT,
     T9_SYLLABLE,
     T9_PUNCT,
+    STROKE_CODE,
     CLEAR_COMPOSING,
     SHIFT,
     BACKSPACE,
@@ -224,6 +225,7 @@ class CatKeyboardView @JvmOverloads constructor(
         val modelRows: List<List<KeySpec>> = when {
             isSymbolsMode -> buildSymbolsRows()
             layoutMode == KeyboardLayoutMode.PINYIN_9 -> buildPinyin9Rows()
+            layoutMode == KeyboardLayoutMode.STROKE_9 -> buildStroke9Rows()
             layoutMode == KeyboardLayoutMode.PINYIN_26 -> buildQwertyRows(chineseUppercase = true)
             else -> buildQwertyRows(chineseUppercase = false)
         }
@@ -330,6 +332,36 @@ class CatKeyboardView @JvmOverloads constructor(
         return listOf(r1, r2, r3, r4)
     }
 
+
+    private fun buildStroke9Rows(): List<List<KeySpec>> {
+        val r1 = listOf(
+            KeySpec(KeyCode.STROKE_CODE, "一", "1", subLabel = "横"),
+            KeySpec(KeyCode.STROKE_CODE, "丨", "2", subLabel = "竖"),
+            KeySpec(KeyCode.STROKE_CODE, "丿", "3", subLabel = "撇"),
+            KeySpec(KeyCode.BACKSPACE, "⌫", isFunction = true)
+        )
+        val r2 = listOf(
+            KeySpec(KeyCode.STROKE_CODE, "丶", "4", subLabel = "点"),
+            KeySpec(KeyCode.STROKE_CODE, "㇏", "5", subLabel = "捺"),
+            KeySpec(KeyCode.STROKE_CODE, "＊", "6", subLabel = "通配"),
+            KeySpec(KeyCode.CLEAR_COMPOSING, "清空", isFunction = true)
+        )
+        val r3 = listOf(
+            KeySpec(KeyCode.STROKE_CODE, "词组", "7", isFunction = true),
+            KeySpec(KeyCode.CHAR, "！", "！", isFunction = true),
+            KeySpec(KeyCode.CHAR, "？", "？", isFunction = true),
+            KeySpec(KeyCode.MODE_SYMBOLS, "123", isFunction = true)
+        )
+        val r4 = listOf(
+            KeySpec(KeyCode.STROKE_CODE, "笔画", "0", isFunction = true),
+            KeySpec(KeyCode.COMMA, "，"),
+            KeySpec(KeyCode.SPACE, copy.keySpace, value = " ", weight = 2.4f),
+            KeySpec(KeyCode.LANG_TOGGLE, "中/英", isFunction = true),
+            KeySpec(KeyCode.ACTION, actionLabel, isAction = true)
+        )
+        return listOf(r1, r2, r3, r4)
+    }
+
     private fun buildSymbolsRows(): List<List<KeySpec>> {
         val cnMode = layoutMode.isChinese && !forceAsciiSymbols
         val r1 = "1234567890".map { KeySpec(KeyCode.CHAR, it.toString()) }
@@ -372,7 +404,7 @@ class CatKeyboardView @JvmOverloads constructor(
 
     private fun layoutKeys(w: Int, h: Int) {
         if (w <= 0 || h <= 0 || rows.isEmpty()) return
-        val isNineGrid = (!isSymbolsMode && layoutMode == KeyboardLayoutMode.PINYIN_9)
+        val isNineGrid = (!isSymbolsMode && (layoutMode == KeyboardLayoutMode.PINYIN_9 || layoutMode == KeyboardLayoutMode.STROKE_9))
         val padX = dp(if (isNineGrid) 7f else 6f)
         val padTop = dp(5f)
         val padBottom = dp(7f)

@@ -136,11 +136,13 @@ object AppStrings {
             KeyboardLayoutMode.PINYIN_9 -> "拼音 9 宫格"
             KeyboardLayoutMode.PINYIN_26 -> "拼音 26 键"
             KeyboardLayoutMode.ENGLISH_26 -> "英文 26 键"
+            KeyboardLayoutMode.STROKE_9 -> "笔画九宫格"
         }
         else -> when (mode) {
             KeyboardLayoutMode.PINYIN_9 -> "Pinyin 9-Grid"
             KeyboardLayoutMode.PINYIN_26 -> "Pinyin 26-Key"
             KeyboardLayoutMode.ENGLISH_26 -> "English 26-Key"
+            KeyboardLayoutMode.STROKE_9 -> "Stroke 9-Grid"
         }
     }
 
@@ -149,11 +151,13 @@ object AppStrings {
             KeyboardLayoutMode.PINYIN_9 -> "单手大键 · 左侧音节筛选"
             KeyboardLayoutMode.PINYIN_26 -> "标准全键 · 大写字母显示"
             KeyboardLayoutMode.ENGLISH_26 -> "英文直输 · 双击空格出句号"
+            KeyboardLayoutMode.STROKE_9 -> "横竖撇点捺 · 笔画编码输入"
         }
         else -> when (mode) {
             KeyboardLayoutMode.PINYIN_9 -> "One-hand T9 · Syllable filter"
             KeyboardLayoutMode.PINYIN_26 -> "Full QWERTY · Uppercase keys"
             KeyboardLayoutMode.ENGLISH_26 -> "Direct QWERTY · Double-space ."
+            KeyboardLayoutMode.STROKE_9 -> "Stroke input · horizontal/vertical/dot"
         }
     }
 

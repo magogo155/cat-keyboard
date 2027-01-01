@@ -28,6 +28,7 @@ class CatSoundEngine(context: Context) {
     private var tapId: Int = 0
     private var deleteId: Int = 0
     private var actionId: Int = 0
+    private var gunshotId: Int = 0
 
     var soundEnabled: Boolean = CatSkinStore.isSoundEnabled(appContext)
     var muteOnBluetooth: Boolean = CatSkinStore.isMuteOnBluetooth(appContext)
@@ -59,6 +60,7 @@ class CatSoundEngine(context: Context) {
         tapId = soundPool.load(appContext, R.raw.key_tap, 1)
         deleteId = soundPool.load(appContext, R.raw.key_delete, 1)
         actionId = soundPool.load(appContext, R.raw.key_action, 1)
+        gunshotId = soundPool.load(appContext, R.raw.colt_shot, 1)
 
         refreshBluetoothState()
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
@@ -83,6 +85,12 @@ class CatSoundEngine(context: Context) {
         }
         val volume = if (type == KeyFeedbackType.DELETE) 0.55f else 0.65f
         soundPool.play(sampleId, volume, volume, 1, 0, rate)
+    }
+
+    fun playGunshot() {
+        if (!soundEnabled || (muteOnBluetooth && bluetoothConnected)) return
+        if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL || gunshotId == 0) return
+        soundPool.play(gunshotId, 0.72f, 0.72f, 1, 0, 1.0f)
     }
 
     private fun refreshBluetoothState() {

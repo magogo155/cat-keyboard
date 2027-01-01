@@ -82,3 +82,11 @@ cd cat-keyboard
 ./gradlew assembleRelease
 # 正式包输出：app/build/outputs/apk/release/app-release.apk
 ```
+
+## Colt shooting + stroke keypad (experimental)
+
+This branch adds an original cowboy gunslinger-inspired overlay, temporary synthesized arcade shot audio, and an experimental stroke 9-grid layout. The included stroke candidate table is a small starter set for validating the input flow; it is **not** a complete or standards-certified Chinese stroke dictionary. The visual character is original artwork inspired by a western gunslinger archetype, not official Brawl Stars game artwork or audio.
+
+### Build APK on GitHub
+
+Push this branch and open **Actions → Build Colt Stroke Keyboard APK → Run workflow**. The generated debug APK is available from the workflow run's Artifacts section.
